@@ -1,0 +1,53 @@
+*{
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft YaHei", sans-serif;
+  background: #ccc9c9;
+  margin: 0;
+}
+h1 {
+  color: #2f6df6;
+}
+li {
+  line-height: 1.8;
+}
+
+.box { 
+    width: 300px; 
+    padding: 20px; 
+    border: 2px solid #333; 
+    background: rgb(222, 222, 97); 
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.card {
+  background: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, .06);
+}
+.cards {
+  display: flex;
+  flex-direction:row;   
+  gap: 20px;
+
+}
+.item {
+  flex: 1;
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+}
+@media (max-width: 500px) {
+  /* 屏幕宽度 ≤ 500px 时，这里面的规则生效 */
+  .cards{
+    flex-direction: column;
+  }
+}
+
+
