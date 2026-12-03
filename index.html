@@ -16,6 +16,7 @@
             <li>我想学到可以参加工作</li>
             <li>我害怕我坚持不下来</li>
         </ul>
+        <button id="themeBtn">切换深色</button>
     </div>
     <div class="cards">
       <div class="item">卡片 宽1</div>
@@ -24,6 +25,26 @@
       <div class="item">卡片 窄1</div>
     </div>
 </div>
+<script>
+  const btn = document.getElementById('themeBtn');
+
+  btn.addEventListener('click', function () {
+    document.body.classList.toggle('dark');
+  });
+
+  const items = document.querySelectorAll('.item');
+
+items.forEach(function (item) {
+  item.addEventListener('click', function () {
+    items.forEach(function (other) {      // 内层：把所有卡片的 active 清掉
+      other.classList.remove('active');
+    });
+    item.classList.add('active');         // 再给被点的那张加上
+  });
+});
+
+
+</script>
 
 
 </body>

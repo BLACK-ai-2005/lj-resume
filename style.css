@@ -36,11 +36,26 @@ li {
   padding: 16px;
   border-radius: 8px;
 }
+.item.active {
+  outline: 2px solid #2f6df6;
+  outline-offset: 2px;
+}
+
 @media (max-width: 500px) {
   /* 屏幕宽度 ≤ 500px 时，这里面的规则生效 */
   .cards{
     flex-direction: column;
   }
+}
+.dark {
+  background: #1f2328;
+  color: #9c3838;
+}
+button {
+  padding: 8px 16px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 
