@@ -34,16 +34,14 @@
 
   const items = document.querySelectorAll('.item');
 
-items.forEach(function (item) {
-  item.addEventListener('click', function () {
-    items.forEach(function (other) {      // 内层：把所有卡片的 active 清掉
-      other.classList.remove('active');
+  items.forEach(function (item) {
+    item.addEventListener('click', function () {
+      items.forEach(function (other) {      // 内层：把所有卡片的 active 清掉
+        other.classList.remove('active');
+      });
+      item.classList.add('active');         // 再给被点的那张加上
     });
-    item.classList.add('active');         // 再给被点的那张加上
   });
-});
-
-
 </script>
 
 
