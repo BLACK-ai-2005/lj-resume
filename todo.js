@@ -1,0 +1,88 @@
+/* ============================================================
+   ① 数据：所有待办都存在这个数组里，它是唯一的"真相"
+   ============================================================ */
+
+const saved = localStorage.getItem('todos');    // 上次存下的字符串（没存过 = null）
+const todos = saved ? JSON.parse(saved) : [];   // 有就拆包还原，没有就从空数组开始
+
+const list   = document.getElementById('list');
+const input  = document.getElementById('input');
+const addBtn = document.getElementById('addBtn');
+const delAll = document.getElementById('delAll');
+
+
+
+
+/* ============================================================
+   ② 画一遍：把 todos 原样画到页面上
+   规则：每次数据变了，就重跑这个函数 —— 先清空，再重建
+   ============================================================ */
+
+function save() {
+  localStorage.setItem('todos', JSON.stringify(todos));   // 打包成字符串存起来
+}
+
+function render() {
+  list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
+
+  const nodes = todos.map(function (todo, index) {
+    const li = document.createElement('li');
+    li.textContent = todo.text;
+
+    if (todo.done) li.classList.add('done');              // 已完成 → 加 class，CSS 负责画删除线
+
+    /* --- 动作 A：点这一条，切换完成状态 --- */
+    li.addEventListener('click', function () {
+      todo.done = !todo.done;                             // 改数据
+      render();                                           // 重画
+    });
+
+    /* --- 动作 B：点 ×，删掉这一条 --- */
+    const del = document.createElement('button');
+    del.textContent = '×';
+    del.className = 'del';
+    del.addEventListener('click', function (e) {
+      e.stopPropagation();                                // 阻止冒泡，否则会连带触发 li 的点击
+      todos.splice(index, 1);                             // 从数组里删掉第 index 个
+      render();
+    });
+    
+    li.appendChild(del);
+
+    return li;
+    
+    
+  });
+
+  list.append(...nodes);    // ← 拆开，一次全挂上
+  save();                                                 // 画完顺手存盘，不会漏
+}
+
+render();                                                 // ④ 启动：加载时先画一次
+
+
+/* ============================================================
+   ③ 动作 C：输入框 + 添加按钮
+   ============================================================ */
+
+addBtn.addEventListener('click', function () {
+  const text = input.value.trim();                        // 取输入值，去掉首尾空格
+  if (!text) return;                                      // 空内容直接退出
+
+  todos.push({ text: text, done: false });                // 改数据
+  input.value = '';                                       // 清空输入框
+  render();                                               // 重画
+});
+
+/* ============================================================
+   ③ 动作 D：加全部清除按钮 点击，删除所有待办
+   ============================================================ */
+   delAll.addEventListener('click',function(){
+    todos.length = 0;
+
+    render();
+
+   });
+
+   
+
