@@ -8,6 +8,8 @@ const todos = saved ? JSON.parse(saved) : [];   // 有就拆包还原，没有�
 const list   = document.getElementById('list');
 const input  = document.getElementById('input');
 const addBtn = document.getElementById('addBtn');
+const delAll = document.getElementById('delAll');
+
 
 
 
@@ -23,7 +25,7 @@ function save() {
 function render() {
   list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
 
-  todos.forEach(function (todo, index) {
+  const nodes = todos.map(function (todo, index) {
     const li = document.createElement('li');
     li.textContent = todo.text;
 
@@ -44,11 +46,15 @@ function render() {
       todos.splice(index, 1);                             // 从数组里删掉第 index 个
       render();
     });
+    
     li.appendChild(del);
 
-    list.appendChild(li);
+    return li;
+    
+    
   });
 
+  list.append(...nodes);    // ← 拆开，一次全挂上
   save();                                                 // 画完顺手存盘，不会漏
 }
 
@@ -77,4 +83,6 @@ addBtn.addEventListener('click', function () {
     render();
 
    });
+
+   
 
