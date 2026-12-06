@@ -2,6 +2,9 @@
    ① 数据：所有待办都存在这个数组里，它是唯一的"真相"
    ============================================================ */
 
+let currentFilter = 'all';   // 当前筛选：all | active | done
+
+
 const saved = localStorage.getItem('todos');    // 上次存下的字符串（没存过 = null）
 const todos = saved ? JSON.parse(saved) : [];   // 有就拆包还原，没有就从空数组开始
 
@@ -9,6 +12,24 @@ const list   = document.getElementById('list');
 const input  = document.getElementById('input');
 const addBtn = document.getElementById('addBtn');
 const delAll = document.getElementById('delAll');
+const fAll    = document.getElementById('fAll');
+const fActive = document.getElementById('fActive');
+const fDone   = document.getElementById('fDone');
+
+fAll.addEventListener('click', function () {
+  currentFilter = 'all';
+  render();
+});
+
+fActive.addEventListener('click', function () {
+  currentFilter = 'active';
+  render();
+});
+
+fDone.addEventListener('click', function () {
+  currentFilter = 'done';
+  render();
+});
 
 
 
@@ -22,10 +43,20 @@ function save() {
   localStorage.setItem('todos', JSON.stringify(todos));   // 打包成字符串存起来
 }
 
+function getVisible() {
+  if (currentFilter === 'active') {
+    return todos.filter(function (todo) { return !todo.done; });
+  }
+  if (currentFilter === 'done') {
+    return todos.filter(function (todo) { return todo.done; });
+  }
+  return todos;
+}
+
 function render() {
   list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
 
-  const nodes = todos.map(function (todo, index) {
+  const nodes = getVisible().map(function (todo, index) {
     const li = document.createElement('li');
     li.textContent = todo.text;
 
@@ -43,7 +74,8 @@ function render() {
     del.className = 'del';
     del.addEventListener('click', function (e) {
       e.stopPropagation();                                // 阻止冒泡，否则会连带触发 li 的点击
-      todos.splice(index, 1);                             // 从数组里删掉第 index 个
+      const realIndex = todos.indexOf(todo);   // 在 todos 里找「这个对象」在第几个
+      todos.splice(realIndex, 1);                             // 从数组里删掉第 index 个
       render();
     });
     
@@ -83,6 +115,3 @@ addBtn.addEventListener('click', function () {
     render();
 
    });
-
-   
-
