@@ -15,6 +15,7 @@ const delAll = document.getElementById('delAll');
 const fAll    = document.getElementById('fAll');
 const fActive = document.getElementById('fActive');
 const fDone   = document.getElementById('fDone');
+const countEl = document.getElementById('count');
 
 fAll.addEventListener('click', function () {
   currentFilter = 'all';
@@ -53,6 +54,20 @@ function getVisible() {
   return todos;
 }
 
+function countLeft() {
+  let count = 0;                          // 计数器，从 0 开始
+
+  let i = todos.length - 1;
+  while ( i >= 0) {
+    if (!todos[i].done) {                 // 这一条没完成
+      count++;                            // 记一笔
+    }
+    i--;
+  }
+
+  return count;
+}
+
 function render() {
   list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
 
@@ -74,8 +89,8 @@ function render() {
     del.className = 'del';
     del.addEventListener('click', function (e) {
       e.stopPropagation();                                // 阻止冒泡，否则会连带触发 li 的点击
-      const realIndex = todos.indexOf(todo);   // 在 todos 里找「这个对象」在第几个
-      todos.splice(realIndex, 1);                             // 从数组里删掉第 index 个
+      const realIndex = todos.indexOf(todo);              // 在 todos 里找「这个对象」在第几个
+      todos.splice(realIndex, 1);                         // 从数组里删掉第 index 个
       render();
     });
     
@@ -87,6 +102,9 @@ function render() {
   });
 
   list.append(...nodes);    // ← 拆开，一次全挂上
+
+  countEl.textContent = '还有 ' + countLeft() + ' 条未完成';
+
   save();                                                 // 画完顺手存盘，不会漏
 }
 
