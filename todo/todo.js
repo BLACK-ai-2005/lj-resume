@@ -16,6 +16,8 @@ const fAll    = document.getElementById('fAll');
 const fActive = document.getElementById('fActive');
 const fDone   = document.getElementById('fDone');
 const countEl = document.getElementById('count');
+const newText = document.getAnimations('newText');
+
 
 fAll.addEventListener('click', function () {
   currentFilter = 'all';
@@ -73,7 +75,9 @@ function render() {
 
   const nodes = getVisible().map(function (todo, index) {
     const li = document.createElement('li');
-    li.textContent = todo.text;
+    const textSpan = document.createElement('span');   // 专门装文字的盒子
+    textSpan.textContent = todo.text;
+    li.appendChild(textSpan);
 
     if (todo.done) li.classList.add('done');              // 已完成 → 加 class，CSS 负责画删除线
 
@@ -82,6 +86,25 @@ function render() {
       todo.done = !todo.done;                             // 改数据
       render();                                           // 重画
     });
+
+     /*--- 动作 C：点 ✎，编辑这一条 ---*/ 
+    const pen = document.createElement('button');
+    pen.textContent = '✎';
+    pen.className = 'pen';
+    pen.addEventListener('click', function (e) {    
+      e.stopPropagation();   
+
+      const newText = prompt('改成什么？', todo.text);   // 第二个参数是预填的默认值 
+
+      if (newText === null) return;           // 点了取消
+      if (!newText.trim()) return;            // 空内容不保存
+
+      todo.text = newText.trim();            // 改数据          
+                
+      render();
+    });
+
+     li.appendChild(pen);
 
     /* --- 动作 B：点 ×，删掉这一条 --- */
     const del = document.createElement('button');

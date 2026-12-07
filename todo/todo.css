@@ -2,12 +2,33 @@ li.done {
   text-decoration: line-through;
   color: #999;
 }
-li { display: flex; 
-    justify-content:space-between; 
-    align-items: center; 
-    gap: 12px; }
-.del { border: none; 
+li { 
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+}
+li span {
+    flex: 1;                    /* 文字吃掉所有剩余空间 */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;    /* 太长就显示省略号，不会撑破布局 */
+}
+.del { 
+    border: none; 
     background: none; 
-    color: #c00; cursor: 
-    pointer; font-size: 16px;
+    color: #c00;
+    cursor: pointer; 
+    font-size: 16px;
  }
+ .pen { 
+    border: none;             /*边框设置*/
+    background: none;         /*底色*/
+    color: rgb(0, 0, 0); 
+    cursor: pointer;          /*鼠标悬浮时，光标样式*/
+    font-size: 16px;
+    
+ }
+ .pen, .del {
+    flex-shrink: 0;             /* 按钮不许被挤窄 */
+    width: 20px;
+}
