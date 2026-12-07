@@ -19,21 +19,6 @@ const countEl = document.getElementById('count');
 const newText = document.getAnimations('newText');
 
 
-fAll.addEventListener('click', function () {
-  currentFilter = 'all';
-  render();
-});
-
-fActive.addEventListener('click', function () {
-  currentFilter = 'active';
-  render();
-});
-
-fDone.addEventListener('click', function () {
-  currentFilter = 'done';
-  render();
-});
-
 
 
 
@@ -70,11 +55,8 @@ function countLeft() {
   return count;
 }
 
-function render() {
-  list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
-
-  const nodes = getVisible().map(function (todo, index) {
-    const li = document.createElement('li');
+function createItem(todo) {
+  const li = document.createElement('li');
     const textSpan = document.createElement('span');   // 专门装文字的盒子
     textSpan.textContent = todo.text;
     li.appendChild(textSpan);
@@ -119,11 +101,14 @@ function render() {
     
     li.appendChild(del);
 
-    return li;
     
-    
-  });
+  return li;                    // 还是交出 li
+}
 
+function render() {
+  list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
+
+  const nodes = getVisible().map(createItem); 
   list.append(...nodes);    // ← 拆开，一次全挂上
 
   countEl.textContent = '还有 ' + countLeft() + ' 条未完成';
@@ -156,3 +141,18 @@ addBtn.addEventListener('click', function () {
     render();
 
    });
+
+   fAll.addEventListener('click', function () {
+  currentFilter = 'all';
+  render();
+});
+
+fActive.addEventListener('click', function () {
+  currentFilter = 'active';
+  render();
+});
+
+fDone.addEventListener('click', function () {
+  currentFilter = 'done';
+  render();
+});
