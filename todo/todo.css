@@ -5,11 +5,7 @@ li.done {
 li { 
   display: flex; 
   align-items: center; 
-<<<<<<< HEAD
   gap: 28px; 
-=======
-  gap: 24px; 
->>>>>>> feature/gap2
 }
 li span {
     flex: 1;                    /* 文字吃掉所有剩余空间 */
