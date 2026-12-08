@@ -17,6 +17,7 @@ const fActive = document.getElementById('fActive');
 const fDone   = document.getElementById('fDone');
 const countEl = document.getElementById('count');
 const newText = document.getAnimations('newText');
+const deadlineInput = document.getElementById('deadline');
 
 
 
@@ -60,6 +61,15 @@ function createItem(todo) {
     const textSpan = document.createElement('span');   // 专门装文字的盒子
     textSpan.textContent = todo.text;
     li.appendChild(textSpan);
+
+    if (todo.deadline) {                    // 有日期才加
+  const dateEl = document.createElement('small');
+  dateEl.textContent = todo.deadline;
+  dateEl.className = 'date';
+  textSpan.appendChild(dateEl);         // 附在文字后面
+}
+    if (isOverdue(todo)) li.classList.add('overdue');
+
 
     if (todo.done) li.classList.add('done');              // 已完成 → 加 class，CSS 负责画删除线
 
@@ -105,6 +115,14 @@ function createItem(todo) {
   return li;                    // 还是交出 li
 }
 
+function isOverdue(todo) {
+  if (!todo.deadline) return false;    // 没设日期，不算过期
+  if (todo.done) return false;         // 已完成，不算过期
+
+  const today = new Date().toISOString().slice(0, 10);   // '2026-12-08'
+  return todo.deadline < today;        // 字符串直接比
+}
+
 function render() {
   list.innerHTML = '';                                    // 重置画布（不清就会重复叠加）
 
@@ -127,7 +145,11 @@ addBtn.addEventListener('click', function () {
   const text = input.value.trim();                        // 取输入值，去掉首尾空格
   if (!text) return;                                      // 空内容直接退出
 
-  todos.push({ text: text, done: false });                // 改数据
+  todos.push({ 
+    text: text, 
+    done: false ,
+    deadline: deadlineInput.value        // 没选日期就是空字符串 ''
+  });                // 改数据
   input.value = '';                                       // 清空输入框
   render();                                               // 重画
 });
