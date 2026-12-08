@@ -5,7 +5,7 @@ li.done {
 li { 
   display: flex; 
   align-items: center; 
-  gap: 20px; 
+  gap: 24px; 
 }
 li span {
     flex: 1;                    /* 文字吃掉所有剩余空间 */
