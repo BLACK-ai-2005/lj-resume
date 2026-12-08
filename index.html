@@ -25,6 +25,11 @@
       <article class="item">卡片 宽3</article>
       <article class="item">卡片 窄1</article>
     </section>
+    <section class="github">
+      <h2>我的 GitHub</h2>
+      <p id="ghInfo">加载中…</p>
+    </section>
+
 </main>
 <script>
   const btn = document.getElementById('themeBtn');
@@ -43,6 +48,24 @@
       item.classList.add('active');         // 再给被点的那张加上
     });
   });
+
+  fetch('https://api.github.com/users/BLACK-ai-2005')
+  .then(function (res) {
+    if (!res.ok) {                      // ok 只在 200-299 时为 true
+    throw new Error('请求失败：' + res.status);
+  }
+    return res.json(); 
+  })
+  .then(function (data) {
+    document.getElementById('ghInfo').textContent =
+      '仓库 ' + data.public_repos + ' 个 · 关注者 ' + data.followers + ' 人';
+  })
+  .catch(function (err) {
+  document.getElementById('ghInfo').textContent = '加载失败，刷新试试';
+  console.error(err);
+});
+  
+
 </script>
 
 
