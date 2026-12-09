@@ -28,6 +28,7 @@
     <section class="github">
       <h2>我的 GitHub</h2>
       <p id="ghInfo">加载中…</p>
+      <p id="ghRepo">加载中…</p>
     </section>
 
 </main>
@@ -49,21 +50,34 @@
     });
   });
 
-  fetch('https://api.github.com/users/BLACK-ai-2005')
-  .then(function (res) {
-    if (!res.ok) {                      // ok 只在 200-299 时为 true
-    throw new Error('请求失败：' + res.status);
-  }
-    return res.json(); 
-  })
-  .then(function (data) {
+async function loadGithub() {
+  try { 
+    const [res1,res2] = await Promise.all ([
+      fetch('https://api.github.com/users/BLACK-ai-2005'),
+      fetch('https://api.github.com/users/BLACK-ai-2005/repos')
+    ])
+     if (!res1.ok||!res2.ok) {                      // ok 只在 200-299 时为 true
+       throw new Error('请求失败：' + res1.status + ' / ' + res2.status);
+     }
+    const [data1,data2] = await Promise.all([
+      res1.json(),
+      res2.json()
+    ]);
     document.getElementById('ghInfo').textContent =
-      '仓库 ' + data.public_repos + ' 个 · 关注者 ' + data.followers + ' 人';
-  })
-  .catch(function (err) {
+      '仓库 ' + data1.public_repos + ' 个 · 关注者 ' + data1.followers + ' 人';
+    if (data2.length > 0) {
+    document.getElementById('ghRepo').textContent = '最近一个仓库：' + data2[0].name;
+    } else {
+    document.getElementById('ghRepo').textContent = '还未建立仓库';
+    }
+
+  } catch (err) {
   document.getElementById('ghInfo').textContent = '加载失败，刷新试试';
+  document.getElementById('ghRepo').textContent = '加载失败，刷新试试';
   console.error(err);
-});
+  };
+};
+loadGithub();
   
 
 </script>
