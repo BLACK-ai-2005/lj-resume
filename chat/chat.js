@@ -11,6 +11,31 @@ const isLocal = location.protocol === 'file:'
 const API = isLocal
   ? 'http://localhost:3000/api/chat'
   : 'https://lj-server.onrender.com/api/chat';
+
+/* 访问口令：不在代码里写死，用页面上的输入条要，存本地 */
+const tokenBar = document.getElementById('tokenBar');
+const tokenInput = document.getElementById('tokenInput');
+const tokenBtn = document.getElementById('tokenBtn');
+
+let token = localStorage.getItem('chatToken') || '';
+
+if (!token) tokenBar.hidden = false;      // 没口令就把输入条亮出来
+
+function saveToken() {
+  const t = tokenInput.value.trim();
+  if (!t) return;
+
+  token = t;
+  localStorage.setItem('chatToken', token);
+  tokenBar.hidden = true;
+  tokenInput.value = '';
+}
+
+tokenBtn.addEventListener('click', saveToken);
+
+tokenInput.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') saveToken();
+});
 const STORE_KEY = 'chatHistory';   // localStorage 里的键名
 
 const history = [];     // 对话历史：服务器不记事，只能靠前端每次带上去
@@ -53,6 +78,12 @@ async function send() {
   const text = input.value.trim();
   if (!text) return;                     // 空内容不发
 
+  if (!token) {
+    tokenBar.hidden = false;             // 亮出口令条，等用户填
+    tokenInput.focus();
+    return;
+  }
+
   addBubble(text, 'user');               // 先把自己的话挂上去
   input.value = '';
 
@@ -63,9 +94,19 @@ async function send() {
   try {
     const res = await fetch(API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-token': token                       // ← 带上口令，后端才认
+      },
       body: JSON.stringify({ messages: history })   // 整个历史一起发，模型才「记得」
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem('chatToken');    // 口令不对，清掉
+      token = '';
+      tokenBar.hidden = false;                 // 亮出输入条重新填
+      throw new Error('口令不对，重新输入');
+    }
 
     if (!res.ok) {
       const data = await res.json();                 // 失败时后端回的还是普通 JSON

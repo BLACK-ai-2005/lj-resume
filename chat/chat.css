@@ -153,6 +153,42 @@ header a {
     background: #ccc9c9;
 }
 
+#tokenBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fff8d6;
+    border: 1px solid #e0c860;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #6b5b00;
+}
+
+#tokenBar[hidden] {
+    display: none;
+}
+
+#tokenInput {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #b8a44a;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+#tokenBtn {
+    padding: 6px 14px;
+    border: 1px solid #b8a44a;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+}
+
 #input {
     flex: 1;
     padding: 10px 14px;
