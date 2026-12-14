@@ -68,6 +68,8 @@ function restoreHistory() {
 
     if (m.role === 'user') {
       b.textContent = m.content;       // 用户输入永远当纯文本，绝不当 HTML 解析
+    } else if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+      b.textContent = m.content;       // 库没加载，退回纯文本
     } else {
       b.innerHTML = DOMPurify.sanitize(marked.parse(m.content));
     }
@@ -141,7 +143,13 @@ async function send() {
           const obj = JSON.parse(payload);
           const piece = obj.choices[0].delta.content || '';   // 一小块文字
           full += piece;
-          pending.innerHTML = DOMPurify.sanitize(marked.parse(full));   // 边收边渲染
+
+          if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+            pending.textContent = full;              // 库挂了也别白屏，退化成纯文本
+          } else {
+            pending.innerHTML = DOMPurify.sanitize(marked.parse(full));   // 边收边渲染
+          }
+
           messages.scrollTop = messages.scrollHeight;
         } catch (e) {
           /* 半行 JSON 解析不了，静默跳过，下一块会补上 */
