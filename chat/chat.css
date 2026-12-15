@@ -56,6 +56,16 @@ header a {
     background: #ffe8e8;
 }
 
+#persona {
+    font-size: 13px;
+    padding: 4px 6px;
+    border: 1px solid #999;
+    border-radius: 6px;
+    background: #fff;
+    font-family: inherit;
+    color: #333;
+}
+
 #messages {
     flex: 1;
     overflow-y: auto;

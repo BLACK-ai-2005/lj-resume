@@ -2,6 +2,7 @@ const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
 const messages = document.getElementById('messages');
 const clearBtn = document.getElementById('clearBtn');
+const personaSelect = document.getElementById('persona');
 
 /* 本地开发打 localhost，线上打 Render —— 否则本地和线上只能二选一 */
 const isLocal = location.protocol === 'file:'
@@ -100,7 +101,10 @@ async function send() {
         'Content-Type': 'application/json',
         'x-token': token                       // ← 带上口令，后端才认
       },
-      body: JSON.stringify({ messages: history })   // 整个历史一起发，模型才「记得」
+      body: JSON.stringify({
+        messages: history,
+        persona: personaSelect.value            // 只传角色名，提示词在后端
+      })   // 整个历史一起发，模型才「记得」
     });
 
     if (res.status === 401) {
@@ -183,6 +187,14 @@ clearBtn.addEventListener('click', function () {
   history.length = 0;                   // const 数组，改内容不算换绑
   localStorage.removeItem(STORE_KEY);
   messages.innerHTML = '';
+});
+
+/* 切换角色：人设变了，旧对话会打架，直接开新对话 */
+personaSelect.addEventListener('change', function () {
+  history.length = 0;
+  localStorage.removeItem(STORE_KEY);
+  messages.innerHTML = '';
+  addBubble('已切换角色，新对话开始', 'ai pending');
 });
 
 restoreHistory();      // 页面加载最后一步：把上次的对话画回来
