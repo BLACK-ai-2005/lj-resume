@@ -9,33 +9,156 @@ const isLocal = location.protocol === 'file:'
   || location.hostname === 'localhost'
   || location.hostname === '127.0.0.1';
 
-const API = isLocal
-  ? 'http://localhost:3000/api/chat'
-  : 'https://lj-server.onrender.com/api/chat';
+const API_BASE = isLocal
+  ? 'http://localhost:3000'
+  : 'https://lj-server.onrender.com';
 
-/* 访问口令：不在代码里写死，用页面上的输入条要，存本地 */
-const tokenBar = document.getElementById('tokenBar');
-const tokenInput = document.getElementById('tokenInput');
-const tokenBtn = document.getElementById('tokenBtn');
+const API = API_BASE + '/api/chat';
 
-let token = localStorage.getItem('chatToken') || '';
+/* ===== 登录态（弹窗）=====
+   登录成功后把 token 存 localStorage，之后每次请求带 Authorization: Bearer <token> */
+const authMask = document.getElementById('authMask');
+const authClose = document.getElementById('authClose');
+const authTabs = document.querySelectorAll('.auth-tab');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
 
-if (!token) tokenBar.hidden = false;      // 没口令就把输入条亮出来
+const loginUser = document.getElementById('loginUser');
+const loginPass = document.getElementById('loginPass');
+const loginError = document.getElementById('loginError');
 
-function saveToken() {
-  const t = tokenInput.value.trim();
-  if (!t) return;
+const regUser = document.getElementById('regUser');
+const regPass = document.getElementById('regPass');
+const regPass2 = document.getElementById('regPass2');
+const regError = document.getElementById('regError');
 
-  token = t;
-  localStorage.setItem('chatToken', token);
-  tokenBar.hidden = true;
-  tokenInput.value = '';
+let token = localStorage.getItem('authToken') || '';
+let currentUser = localStorage.getItem('authUser') || '';
+
+/* 打开弹窗并切到指定表单 */
+function openAuth(mode) {
+  authMask.hidden = false;
+  switchAuth(mode || 'login');
 }
 
-tokenBtn.addEventListener('click', saveToken);
+function closeAuth() {
+  authMask.hidden = true;
+}
 
-tokenInput.addEventListener('keydown', function (e) {
-  if (e.key === 'Enter') saveToken();
+/* 登录 / 注册 两个 tab 的切换 */
+function switchAuth(mode) {
+  authTabs.forEach(function (tab) {
+    tab.classList.toggle('active', tab.dataset.mode === mode);
+  });
+
+  loginForm.hidden = mode !== 'login';
+  registerForm.hidden = mode !== 'register';
+
+  loginError.textContent = '';
+  loginError.style.color = '';
+  regError.textContent = '';
+
+  (mode === 'login' ? loginUser : regUser).focus();
+}
+
+authTabs.forEach(function (tab) {
+  tab.addEventListener('click', function () { switchAuth(tab.dataset.mode); });
+});
+
+authClose.addEventListener('click', closeAuth);
+
+/* 点遮罩空白处也关 */
+authMask.addEventListener('click', function (e) {
+  if (e.target === authMask) closeAuth();
+});
+
+if (!token) openAuth('login');           // 没登录就弹出来
+
+/* 登录 */
+loginForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const username = loginUser.value.trim();
+  const password = loginPass.value;
+
+  if (!username || !password) {
+    loginError.textContent = '用户名和密码都要填';
+    return;
+  }
+
+  try {
+    const res = await fetch(API_BASE + '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      loginError.textContent = data.reply || '登录失败';
+      return;
+    }
+
+    token = data.token;
+    currentUser = data.username;
+    localStorage.setItem('authToken', token);
+    localStorage.setItem('authUser', currentUser);
+
+    loginPass.value = '';
+    closeAuth();
+  } catch (err) {
+    loginError.textContent = '连不上服务器';
+  }
+});
+
+/* 注册 */
+registerForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const username = regUser.value.trim();
+  const password = regPass.value;
+  const password2 = regPass2.value;
+
+  if (username.length < 2 || username.length > 20) {
+    regError.textContent = '用户名需要 2-20 个字符';
+    return;
+  }
+  if (password.length < 6) {
+    regError.textContent = '密码至少 6 位';
+    return;
+  }
+  if (password !== password2) {
+    regError.textContent = '两次输入的密码不一致';
+    return;
+  }
+
+  try {
+    const res = await fetch(API_BASE + '/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      regError.textContent = data.reply || '注册失败';
+      return;
+    }
+
+    // 注册成功：清空表单，切到登录
+    regUser.value = '';
+    regPass.value = '';
+    regPass2.value = '';
+
+    switchAuth('login');
+    loginUser.value = username;
+    loginError.textContent = '注册成功，请登录';
+    loginError.style.color = '#2a8a4a';
+  } catch (err) {
+    regError.textContent = '连不上服务器';
+  }
 });
 const STORE_KEY = 'chatHistory';   // localStorage 里的键名
 
@@ -82,8 +205,7 @@ async function send() {
   if (!text) return;                     // 空内容不发
 
   if (!token) {
-    tokenBar.hidden = false;             // 亮出口令条，等用户填
-    tokenInput.focus();
+    openAuth('login');                   // 没登录就弹登录框
     return;
   }
 
@@ -99,7 +221,7 @@ async function send() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-token': token                       // ← 带上口令，后端才认
+        'Authorization': 'Bearer ' + token     // ← 标准写法：Bearer + token，后端靠它认人
       },
       body: JSON.stringify({
         messages: history,
@@ -108,10 +230,10 @@ async function send() {
     });
 
     if (res.status === 401) {
-      localStorage.removeItem('chatToken');    // 口令不对，清掉
+      localStorage.removeItem('authToken');    // token 失效（比如后端重启），清掉
       token = '';
-      tokenBar.hidden = false;                 // 亮出输入条重新填
-      throw new Error('口令不对，重新输入');
+      openAuth('login');                       // 弹登录框
+      throw new Error('登录已失效，请重新登录');
     }
 
     if (!res.ok) {

@@ -24,17 +24,38 @@
 
     <div id="messages"></div>
 
-    <div id="tokenBar" hidden>
-        <span>需要口令才能使用</span>
-        <input id="tokenInput" placeholder="输入访问口令" autocomplete="off">
-        <button id="tokenBtn">确认</button>
-    </div>
-
     <div class="input-bar">
         <input id="input" placeholder="说点什么…" autocomplete="off">
         <button id="send">发送</button>
     </div>
 </main>
+
+<!-- 登录 / 注册弹窗 -->
+<div id="authMask" class="auth-mask" hidden>
+    <div class="auth-modal">
+        <button id="authClose" class="auth-close" title="关闭">×</button>
+
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-mode="login">登录</button>
+            <button type="button" class="auth-tab" data-mode="register">注册</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+            <input id="loginUser" placeholder="用户名" autocomplete="username">
+            <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+            <p id="loginError" class="auth-error"></p>
+            <button type="submit" class="auth-submit">登录</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+            <input id="regUser" placeholder="用户名（2-20 个字符）" autocomplete="username">
+            <input id="regPass" type="password" placeholder="密码（至少 6 位）" autocomplete="new-password">
+            <input id="regPass2" type="password" placeholder="确认密码" autocomplete="new-password">
+            <p id="regError" class="auth-error"></p>
+            <button type="submit" class="auth-submit">注册</button>
+        </form>
+    </div>
+</div>
 
 <script src="./lib/marked.min.js"></script>
 <script src="./lib/purify.min.js"></script>
