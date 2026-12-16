@@ -12,9 +12,11 @@ body {
     max-width: 620px;
     margin: 0 auto;
     padding: 20px 16px 0;
-    min-height: 100vh;
+    height: 100vh;          /* 旧浏览器兜底 */
+    height: 100dvh;         /* 动态视口：手机地址栏伸缩时也刚好占满 */
     display: flex;
     flex-direction: column;
+    overflow: hidden;       /* 页面不滚，让消息区自己滚 */
 }
 
 header {
@@ -64,6 +66,13 @@ header a {
     background: #fff;
     font-family: inherit;
     color: #333;
+}
+
+/* 头尾固定高度，只有消息区伸缩 */
+header,
+#tokenBar,
+.input-bar {
+    flex-shrink: 0;
 }
 
 #messages {
@@ -225,4 +234,64 @@ header a {
 
 #send:hover {
     background: #f0f0f0;
+}
+
+/* ---------- 手机端 ---------- */
+@media (max-width: 520px) {
+    .chat {
+        padding: 10px 12px 0;
+    }
+
+    header h1 {
+        font-size: 18px;
+    }
+
+    header a {
+        font-size: 12px;
+    }
+
+    .head-right {
+        gap: 8px;
+    }
+
+    #persona {
+        font-size: 12px;
+        padding: 6px 6px;
+    }
+
+    #clearBtn {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+
+    .bubble {
+        max-width: 86%;
+        font-size: 15px;
+    }
+
+    /* iOS：输入框字号小于 16px 会自动放大页面 */
+    #input,
+    #tokenInput {
+        font-size: 16px;
+    }
+
+    #send {
+        padding: 10px 16px;
+        font-size: 16px;
+        min-width: 60px;
+    }
+
+    #tokenBar {
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+
+    #tokenBar span {
+        flex-basis: 100%;
+    }
+
+    /* 底部给 iPhone 横条留位 */
+    .input-bar {
+        padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    }
 }
