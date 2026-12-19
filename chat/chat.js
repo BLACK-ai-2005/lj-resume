@@ -107,6 +107,8 @@ loginForm.addEventListener('submit', async function (e) {
 
     loginPass.value = '';
     closeAuth();
+
+    loadHistory();                           // 登录了就把这个人的历史从数据库拉回来
   } catch (err) {
     loginError.textContent = '连不上服务器';
   }
@@ -160,8 +162,6 @@ registerForm.addEventListener('submit', async function (e) {
     regError.textContent = '连不上服务器';
   }
 });
-const STORE_KEY = 'chatHistory';   // localStorage 里的键名
-
 const history = [];     // 对话历史：服务器不记事，只能靠前端每次带上去
 
 /* 造一个气泡，挂到消息区，顺手滚到底部 */
@@ -174,30 +174,43 @@ function addBubble(text, who) {
   return div;
 }
 
-/* 把 history 存进 localStorage（只能存字符串，所以要 JSON.stringify） */
-function saveHistory() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(history));
-}
+/* 从数据库拉当前用户的对话历史（换设备也接得上 —— 真正的存档在服务器） */
+async function loadHistory() {
+  if (!token) return;
 
-/* 打开页面时，把上次的对话读回来重新画一遍 */
-function restoreHistory() {
-  const raw = localStorage.getItem(STORE_KEY);
-  if (!raw) return;                    // 没有存档，直接返回
+  try {
+    const res = await fetch(API_BASE + '/api/history', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
 
-  const saved = JSON.parse(raw);       // 字符串 → 数组
-  history.push(...saved);              // 一次性塞回 history
-
-  saved.forEach(function (m) {
-    const b = addBubble('', m.role === 'user' ? 'user' : 'ai');
-
-    if (m.role === 'user') {
-      b.textContent = m.content;       // 用户输入永远当纯文本，绝不当 HTML 解析
-    } else if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
-      b.textContent = m.content;       // 库没加载，退回纯文本
-    } else {
-      b.innerHTML = DOMPurify.sanitize(marked.parse(m.content));
+    if (res.status === 401) {              // token 失效（比如库里没这张票了）
+      localStorage.removeItem('authToken');
+      token = '';
+      openAuth('login');
+      return;
     }
-  });
+
+    const data = await res.json();
+
+    history.length = 0;                    // 先清空当前内存和界面
+    messages.innerHTML = '';
+
+    data.messages.forEach(function (m) {
+      history.push({ role: m.role, content: m.content });
+
+      const b = addBubble('', m.role === 'user' ? 'user' : 'ai');
+
+      if (m.role === 'user') {
+        b.textContent = m.content;         // 用户输入永远当纯文本
+      } else if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+        b.textContent = m.content;         // 库没加载，退回纯文本
+      } else {
+        b.innerHTML = DOMPurify.sanitize(marked.parse(m.content));
+      }
+    });
+  } catch (err) {
+    console.error('加载历史失败', err);
+  }
 }
 
 async function send() {
@@ -284,8 +297,7 @@ async function send() {
     }
 
     if (full) {
-      history.push({ role: 'assistant', content: full });   // 存完整回复，不是碎片
-      saveHistory();
+      history.push({ role: 'assistant', content: full });   // 存完整回复，不是碎片（服务器那边已经入库）
     }
 
   } catch (err) {
@@ -302,21 +314,41 @@ input.addEventListener('keydown', function (e) {
   if (e.key === 'Enter') send();        // 回车也能发
 });
 
-/* 清空：数组、存档、界面三个都要清，少一个就会「删了又回来」 */
-clearBtn.addEventListener('click', function () {
+/* 清空：本地界面 + 数据库里的记录 一起清 */
+clearBtn.addEventListener('click', async function () {
   if (!confirm('清空全部对话？')) return;
 
   history.length = 0;                   // const 数组，改内容不算换绑
-  localStorage.removeItem(STORE_KEY);
   messages.innerHTML = '';
+
+  if (token) {
+    try {
+      await fetch(API_BASE + '/api/history', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
 });
 
-/* 切换角色：人设变了，旧对话会打架，直接开新对话 */
-personaSelect.addEventListener('change', function () {
+/* 切换角色：人设变了，旧对话会打架，直接开新对话（数据库里的也清掉） */
+personaSelect.addEventListener('change', async function () {
   history.length = 0;
-  localStorage.removeItem(STORE_KEY);
   messages.innerHTML = '';
   addBubble('已切换角色，新对话开始', 'ai pending');
+
+  if (token) {
+    try {
+      await fetch(API_BASE + '/api/history', {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
 });
 
-restoreHistory();      // 页面加载最后一步：把上次的对话画回来
+if (token) loadHistory();      // 页面加载最后一步：有登录态就把历史拉回来画上
